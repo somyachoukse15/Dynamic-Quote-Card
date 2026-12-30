@@ -1,39 +1,73 @@
-// 1. Grab the HTML elements we need to talk to
-const quoteText = document.getElementById('quote-text');
-const quoteAuthor = document.getElementById('quote-author');
-const quoteBtn = document.getElementById('quote-btn');
+const quoteText = document.getElementById("quote-text");
+const quoteAuthor = document.getElementById("quote-author");
+const quoteButton = document.getElementById("quote-btn");
+const copyButton = document.getElementById("copy-btn");
+const statusMessage = document.getElementById("status-message");
 
-// 2. The function that calls the internet to get data
-async function fetchQuote() {
-    try {
-        // Change button text while loading so user knows it's working
-        quoteBtn.textContent = "Loading...";
-        quoteBtn.disabled = true;
+const QUOTE_API = "https://quoteslate.vercel.app/api/quotes/random";
+let currentQuote = "";
+let currentAuthor = "";
 
-        // Fetch data from a free, open-source quote API
-        const response = await fetch('https://quoteslate.vercel.app/api/quotes/random');
-        
-        // Convert the raw data stream into a readable JSON object (like a Python dict)
-        const data = await response.json();
-
-        // Update the HTML text elements with the new data
-        quoteText.textContent = `"${data.quote}"`;
-        quoteAuthor.textContent = `- ${data.author}`;
-
-    } catch (error) {
-        // Fallback text if the internet goes down or the API fails
-        quoteText.textContent = "Oops! Failed to load a new quote. Check your internet connection.";
-        quoteAuthor.textContent = "- Error";
-        console.error("Error fetching quote:", error);
-    } finally {
-        // Reset the button back to normal
-        quoteBtn.textContent = "Next Quote";
-        quoteBtn.disabled = false;
-    }
+function setLoading(isLoading) {
+  quoteButton.disabled = isLoading;
+  quoteButton.textContent = isLoading ? "Loading..." : "Get a new quote";
+  quoteButton.setAttribute("aria-busy", String(isLoading));
 }
 
-// 3. Listen for a click on the button, then trigger our function
-quoteBtn.addEventListener('click', fetchQuote);
+function showQuote(quote, author) {
+  currentQuote = quote;
+  currentAuthor = author || "Unknown author";
+  quoteText.textContent = quote;
+  quoteAuthor.textContent = `— ${currentAuthor}`;
+  copyButton.disabled = false;
+}
 
-// 4. Run the function once when the page first loads so it isn't blank
+async function fetchQuote() {
+  setLoading(true);
+  statusMessage.textContent = "Finding a little inspiration...";
+
+  try {
+    const response = await fetch(QUOTE_API, {
+      headers: { Accept: "application/json" }
+    });
+
+    if (!response.ok) {
+      throw new Error(`The quote service returned status ${response.status}.`);
+    }
+
+    const data = await response.json();
+    const quote = typeof data.quote === "string" ? data.quote.trim() : "";
+    const author = typeof data.author === "string" ? data.author.trim() : "";
+
+    if (!quote) {
+      throw new Error("The quote service returned an unexpected response.");
+    }
+
+    showQuote(quote, author);
+    statusMessage.textContent = "Here's your quote.";
+  } catch (error) {
+    console.error("Unable to load a quote:", error);
+    statusMessage.textContent = "Couldn't load a quote. Check your connection and try again.";
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function copyQuote() {
+  if (!currentQuote) return;
+
+  const textToCopy = `"${currentQuote}" — ${currentAuthor}`;
+  try {
+    await navigator.clipboard.writeText(textToCopy);
+    statusMessage.textContent = "Quote copied to clipboard.";
+  } catch (error) {
+    console.error("Unable to copy quote:", error);
+    statusMessage.textContent = "Copy isn't available in this browser. You can select the quote and copy it manually.";
+  }
+}
+
+quoteButton.addEventListener("click", fetchQuote);
+copyButton.addEventListener("click", copyQuote);
+
+// Load an initial quote when the page opens.
 fetchQuote();

@@ -1,35 +1,57 @@
 # Dynamic Quote Card
 
-A small browser-based project that fetches a quote from an online service and displays it in a styled card.
+A responsive browser-based quote card that requests a random quote from an external API and displays it with the author's name.
 
 ## Features
 
-- Fetches quote data asynchronously using the JavaScript Fetch API
-- Updates page content dynamically
-- Uses a dark card-style interface
-- Demonstrates JavaScript promises and async/await
+- Loads a quote when the page opens
+- Fetches a new quote when the user clicks the button
+- Shows loading and error messages
+- Checks the HTTP response and validates the returned quote
+- Copies the current quote using the browser Clipboard API
+- Responsive layout with keyboard focus styles
+- Built with separate HTML, CSS and JavaScript files
 
 ## Tech stack
 
 - HTML5
 - CSS3
-- JavaScript (Fetch API)
+- JavaScript (Fetch API, async/await and Clipboard API)
 
 ## Run locally
 
 1. Clone or download this repository.
-2. Open `index.html` in a modern browser.
-3. Use the page's quote control to request and display a quote.
+2. Open the project folder.
+3. Open `index.html` in a modern browser.
+4. Make sure you have an internet connection to load quotes.
 
-An internet connection is required for the external quote service. The project may be affected if that service is unavailable or changes its API.
+You can also use the Live Server extension in Visual Studio Code for local development.
+
+## API
+
+The project currently requests data from:
+
+`https://quoteslate.vercel.app/api/quotes/random`
+
+The page expects a JSON response containing a non-empty `quote` string and an optional `author` string. Because this is an external service, availability and response format may change.
+
+## Project structure
+
+```text
+Dynamic-Quote-Card/
+├── index.html
+├── style.css
+├── script.js
+└── README.md
+```
 
 ## Learning outcomes
 
-Practising DOM updates, asynchronous JavaScript, API responses and separating HTML, CSS and JavaScript into individual files.
+This project demonstrates DOM selection and updates, asynchronous JavaScript, HTTP response checks, JSON validation, error handling and browser clipboard access.
 
-## Future improvements
+## Possible next improvements
 
-- Add a visible loading state
-- Show a friendly message when the request fails
-- Add a copy-quote action
-- Publish a verified live demo with GitHub Pages
+- Add a favourites list using local storage
+- Add category-based quote selection
+- Add automated tests for response handling
+- Publish and verify a GitHub Pages demo
